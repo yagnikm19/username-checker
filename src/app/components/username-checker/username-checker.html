@@ -1,0 +1,60 @@
+<div class="username-checker-container">
+  <h2>Username Availability Checker</h2>
+
+  <!-- Global Validation Error -->
+  <div class="global-error" *ngIf="globalValidationError">
+    <p>{{ globalValidationError }}</p>
+  </div>
+
+  <form [formGroup]="form">
+    <div class="form-group">
+      <label for="username">Username:</label>
+      <input
+        id="username"
+        type="text"
+        formControlName="username"
+        placeholder="Enter username (min 3 characters)"
+        class="username-input"
+      />
+
+      <!-- Field Validation Messages -->
+      <div class="validation-message" *ngIf="form.get('username')!.invalid && form.get('username')!.touched">
+        <p *ngIf="form.get('username')!.hasError('required')">Username is required</p>
+        <p *ngIf="form.get('username')!.hasError('minlength')">Username must be at least 3 characters</p>
+      </div>
+    </div>
+
+    <!-- UI State Messages -->
+    <div class="status-message">
+      <!-- Idle State -->
+      <div *ngIf="uiState === 'idle'" class="state idle">
+        <p>Idle - Enter a username to check availability</p>
+      </div>
+
+      <!-- Checking State -->
+      <div *ngIf="uiState === 'checking'" class="state checking">
+        <p>🔄 Checking availability...</p>
+      </div>
+
+      <!-- Available State -->
+      <div *ngIf="uiState === 'available'" class="state available">
+        <p>✅ {{ checkResult?.message }}</p>
+      </div>
+
+      <!-- Taken State -->
+      <div *ngIf="uiState === 'taken'" class="state taken">
+        <p>❌ {{ checkResult?.message }}</p>
+      </div>
+    </div>
+
+    <!-- Save Button -->
+    <button
+      type="button"
+      (click)="onSave()"
+      [disabled]="uiState !== 'available' || form.get('username')!.hasError('usernameSaved')"
+      class="save-button"
+    >
+      Save Username
+    </button>
+  </form>
+</div>
